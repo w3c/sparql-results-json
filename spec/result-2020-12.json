@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "JSON Schema Draft 2020-12. SPARQL 1.2 Query Results JSON Format (W3C Working Draft, 10 December 2026). Check binding keys against head.vars in application code. Enable format assertions to check URI and IRI syntax.",
+  "title": "SPARQL 1.2 Query Results JSON",
+  "type": "object",
+  "properties": {
+    "head": {
+      "$ref": "#/$defs/head"
+    },
+    "results": {
+      "$ref": "#/$defs/results"
+    },
+    "boolean": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "head"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "results"
+      ]
+    },
+    {
+      "required": [
+        "boolean"
+      ]
+    }
+  ],
+  "if": {
+    "required": [
+      "results"
+    ]
+  },
+  "then": {
+    "properties": {
+      "head": {
+        "type": "object",
+        "required": [
+          "vars"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "head": {
+      "type": "object",
+      "properties": {
+        "vars": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/variableName"
+          }
+        },
+        "link": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "not": {
+              "pattern": "[^!-~]"
+            }
+          }
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "results": {
+      "type": "object",
+      "properties": {
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/binding"
+          }
+        }
+      },
+      "required": [
+        "bindings"
+      ],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/variableName"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/term"
+      }
+    },
+    "variableName": {
+      "type": "string",
+      "minLength": 1,
+      "not": {
+        "pattern": "^[?$]"
+      }
+    },
+    "iri": {
+      "type": "string",
+      "format": "iri"
+    },
+    "languageTag": {
+      "$comment": "RFC 5646 syntax. The langtag pattern also covers the regular grandfathered tags.",
+      "type": "string",
+      "not": {
+        "pattern": "[^A-Za-z0-9-]"
+      },
+      "anyOf": [
+        {
+          "pattern": "^([A-Za-z]{2,3}(-[A-Za-z]{3}){0,3}|[A-Za-z]{4,8})(-[A-Za-z]{4})?(-([A-Za-z]{2}|[0-9]{3}))?(-([A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*(-[0-9A-WY-Za-wy-z](-[A-Za-z0-9]{2,8})+)*(-[xX](-[A-Za-z0-9]{1,8})+)?$"
+        },
+        {
+          "pattern": "^[xX](-[A-Za-z0-9]{1,8})+$"
+        },
+        {
+          "pattern": "^([eE][nN]-[gG][bB]-[oO][eE][dD]|[iI]-[aA][mM][iI]|[iI]-[bB][nN][nN]|[iI]-[dD][eE][fF][aA][uU][lL][tT]|[iI]-[eE][nN][oO][cC][hH][iI][aA][nN]|[iI]-[hH][aA][kK]|[iI]-[kK][lL][iI][nN][gG][oO][nN]|[iI]-[lL][uU][xX]|[iI]-[mM][iI][nN][gG][oO]|[iI]-[nN][aA][vV][aA][jJ][oO]|[iI]-[pP][wW][nN]|[iI]-[tT][aA][oO]|[iI]-[tT][aA][yY]|[iI]-[tT][sS][uU]|[sS][gG][nN]-[bB][eE]-[fF][rR]|[sS][gG][nN]-[bB][eE]-[nN][lL]|[sS][gG][nN]-[cC][hH]-[dD][eE])$"
+        }
+      ]
+    },
+    "term": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/uriTerm"
+        },
+        {
+          "$ref": "#/$defs/blankNode"
+        },
+        {
+          "$ref": "#/$defs/literal"
+        },
+        {
+          "$ref": "#/$defs/triple"
+        }
+      ]
+    },
+    "uriTerm": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "uri"
+        },
+        "value": {
+          "$ref": "#/$defs/iri"
+        }
+      },
+      "required": [
+        "type",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "blankNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "bnode"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "literal": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "literal"
+        },
+        "value": {
+          "type": "string"
+        },
+        "xml:lang": {
+          "$ref": "#/$defs/languageTag"
+        },
+        "its:dir": {
+          "enum": [
+            "ltr",
+            "rtl"
+          ]
+        },
+        "datatype": {
+          "$ref": "#/$defs/iri",
+          "not": {
+            "enum": [
+              "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString",
+              "http://www.w3.org/1999/02/22-rdf-syntax-ns#dirLangString"
+            ]
+          }
+        }
+      },
+      "required": [
+        "type",
+        "value"
+      ],
+      "additionalProperties": false,
+      "dependentRequired": {
+        "its:dir": [
+          "xml:lang"
+        ]
+      },
+      "not": {
+        "required": [
+          "xml:lang",
+          "datatype"
+        ]
+      }
+    },
+    "triple": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "triple"
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/uriTerm"
+                },
+                {
+                  "$ref": "#/$defs/blankNode"
+                }
+              ]
+            },
+            "predicate": {
+              "$ref": "#/$defs/uriTerm"
+            },
+            "object": {
+              "$ref": "#/$defs/term"
+            }
+          },
+          "required": [
+            "subject",
+            "predicate",
+            "object"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "value"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
